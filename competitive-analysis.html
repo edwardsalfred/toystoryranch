@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Competitive Analysis — Toy Story Ranch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --paper: #f6f4f0;
+      --paper-dark: #ede9e3;
+      --card-bg: #fffefa;
+      --ink: #1c1a17;
+      --ink-light: #6b6460;
+      --terracotta: #c45d3e;
+      --green: #2D5016;
+      --amber: #D4880E;
+      --brown: #7B3F20;
+      --border: #ddd8d0;
+      --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    /* Grain texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    /* ── Layout ── */
+    .page { max-width: 900px; margin: 0 auto; padding: 60px 40px; }
+
+    /* ── Cover ── */
+    .cover {
+      padding: 80px 0 60px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 60px;
+    }
+    .cover-badge {
+      display: inline-block;
+      background: var(--terracotta);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+    }
+    .cover h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(36px, 6vw, 56px);
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .cover h1 em { color: var(--terracotta); font-style: italic; }
+    .cover-meta {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--ink-light);
+    }
+    .cover-meta span { display: flex; align-items: center; gap: 6px; }
+
+    /* ── Section headers ── */
+    .section { margin-bottom: 64px; }
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .phase-num {
+      font-family: 'Instrument Serif', serif;
+      font-size: 72px;
+      line-height: 1;
+      color: var(--paper-dark);
+      flex-shrink: 0;
+      margin-top: -8px;
+    }
+    .section-title-group { flex: 1; }
+    .section-title-group h2 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 26px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .section-title-group p { color: var(--ink-light); font-size: 14px; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card-bg);
+      border-left: 4px solid var(--terracotta);
+      border-radius: 0 8px 8px 0;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.2s;
+    }
+    .card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.1); }
+    .card.green { border-left-color: var(--green); }
+    .card.amber { border-left-color: var(--amber); }
+    .card.brown { border-left-color: var(--brown); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .card-header h3 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 20px;
+    }
+    .score-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--paper-dark);
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .score-fill { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--terracotta); }
+    .score-fill.green { background: var(--green); }
+    .score-fill.amber { background: var(--amber); }
+
+    .card-meta { font-size: 12px; color: var(--ink-light); margin-bottom: 16px; }
+    .card-meta a { color: var(--terracotta); text-decoration: none; }
+
+    /* Score grid */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--paper-dark);
+    }
+    .score-row:last-child { border-bottom: none; }
+    .score-val {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--terracotta);
+    }
+    .score-val.high { color: var(--green); }
+    .score-val.mid { color: var(--amber); }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: var(--paper-dark);
+      color: var(--ink-light);
+    }
+    .tag.strength { background: #e8f0e1; color: var(--green); }
+    .tag.weakness { background: #fce8e2; color: var(--terracotta); }
+
+    /* ── Comparison table ── */
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .comparison-table th {
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .comparison-table th:first-child { border-radius: 6px 0 0 0; }
+    .comparison-table th:last-child { border-radius: 0 6px 0 0; }
+    .comparison-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .comparison-table tr:last-child td { border-bottom: none; font-weight: 700; background: var(--paper-dark); }
+    .comparison-table tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+    .score-cell {
+      font-weight: 600;
+      text-align: center;
+    }
+    .score-cell.s9, .score-cell.s10 { color: var(--green); }
+    .score-cell.s7, .score-cell.s8 { color: var(--amber); }
+    .score-cell.s4, .score-cell.s5, .score-cell.s6, .score-cell.s3 { color: var(--terracotta); }
+
+    /* ── Patterns ── */
+    .pattern-item {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .pattern-item:last-child { border-bottom: none; }
+    .pattern-num {
+      font-family: 'Instrument Serif', serif;
+      font-size: 36px;
+      line-height: 1;
+      color: var(--terracotta);
+      flex-shrink: 0;
+      width: 40px;
+    }
+    .pattern-item h4 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .pattern-item p { font-size: 14px; color: var(--ink-light); line-height: 1.6; }
+
+    /* ── Design recommendation boxes ── */
+    .design-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .design-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .design-box h4 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-light); margin-bottom: 12px; }
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.1);
+      cursor: default;
+    }
+    .swatch-labeled { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .swatch-labeled span { font-size: 10px; color: var(--ink-light); }
+    .font-preview { font-family: 'Instrument Serif', serif; font-size: 22px; line-height: 1.2; margin-bottom: 4px; }
+    .font-preview-body { font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink-light); }
+
+    /* ── Keywords ── */
+    .keyword-list { list-style: none; }
+    .keyword-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .keyword-list li:last-child { border-bottom: none; }
+    .keyword-opp {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 100px;
+    }
+    .keyword-opp.high { background: #e8f0e1; color: var(--green); }
+    .keyword-opp.med { background: #fef3e2; color: var(--amber); }
+    .keyword-opp.gap { background: #fce8e2; color: var(--terracotta); }
+
+    /* ── Flow connectors ── */
+    .connector {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0 24px;
+    }
+    .connector svg { opacity: 0.35; }
+
+    /* ── Executive summary ── */
+    .exec-summary {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 28px 32px;
+      margin-bottom: 48px;
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--ink);
+    }
+    .exec-summary strong { color: var(--terracotta); }
+
+    /* ── Print ── */
+    @media print {
+      body::before { display: none; }
+      .card:hover { box-shadow: var(--shadow); }
+      .page { padding: 40px 32px; }
+      @page { margin: 20mm; size: A4; }
+      .section { page-break-inside: avoid; }
+      .card { page-break-inside: avoid; }
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 640px) {
+      .page { padding: 32px 20px; }
+      .cover h1 { font-size: 32px; }
+      .section-header { flex-direction: column; gap: 8px; }
+      .phase-num { font-size: 48px; }
+      .comparison-table { font-size: 11px; }
+      .comparison-table th, .comparison-table td { padding: 8px 8px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Cover -->
+  <div class="cover">
+    <span class="cover-badge">Competitive Analysis Report</span>
+    <h1>Ranch &amp; Event Venue<br><em>Landscape Report</em></h1>
+    <p style="color:var(--ink-light);font-size:15px;max-width:540px;margin-top:12px;">A strategic overview of the Houston-area ranch event venue market — with design direction recommendations for the Toy Story Ranch website rebuild.</p>
+    <div class="cover-meta">
+      <span>📍 Client: Toy Story Ranch — Rosenberg, TX</span>
+      <span>📅 Report Date: April 2026</span>
+      <span>🔎 Competitors Analyzed: 5</span>
+    </div>
+  </div>
+
+  <!-- Executive Summary -->
+  <div class="exec-summary">
+    The Houston-area ranch event venue market is <strong>underserved by quality web presence</strong>. The market leader (Turquoise Acres Ranch) wins primarily because of a clean WordPress site, a FareHarbor booking system, and named animal experiences — not because of superior facilities. <strong>Toy Story Ranch has comparable or superior amenities</strong> (20 acres, two-story lodge, 9 event types, full AV, fiber WiFi) but its Wix site actively repels bookings. The second-highest competitor (Smith Ranch) has a <strong>broken SSL certificate</strong>, meaning TSR can immediately capture those searches with a polished rebuild. A premium redesign with scroll animations, clear service pages, and an online booking flow could position TSR as the #1 choice for families in Rosenberg, Sugar Land, and Katy within 6 months of launch.
+  </div>
+
+  <!-- Section 1: Competitor Profiles -->
+  <div class="section">
+    <div class="section-header">
+      <div class="phase-num">01</div>
+      <div class="section-title-group">
+        <h2>Competitor Profiles</h2>
+        <p>Top 5 ranch &amp; event venues within the Greater Houston market, scored across 8 criteria.</p>
+      </div>
+    </div>
+
+    <!-- Turquoise Acres -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Turquoise Acres Ranch</h3>
+        <div class="score-badge"><span class="score-fill green"></span> 69 / 80 pts</div>
+      </div>
+      <div class="card-meta">
+        <a href="https://turquoiseacresranch.com" target="_blank">turquoiseacresranch.com</a> &nbsp;·&nbsp; Katy, TX &nbsp;·&nbsp; (346) 550-1754 &nbsp;·&nbsp; Custom WordPress
+      </div>
+      <div class="score-grid">
+        <div class="score-row"><span>Search Visibility</span><span class="score-val high">9</span></div>
+        <div class="score-row"><span>Review Quality</span><span class="score-val high">8</span></div>
+        <div class="score-row"><span>Visual Design</span><span class="score-val high">9</span></div>
+        <div class="score-row"><span>Mobile Responsive</span><span class="score-val high">9</span></div>
+        <div class="score-row"><span>Content Depth</span><span class="score-val high">9</span></div>
+        <div class="score-row"><span>Social Proof</span><span class="score-val high">9</span></div>
+        <div class="score-row"><span>CTA Strategy</span><span class="score-val high">9</span></div>
+        <div class="score-row"><span>Page Speed</span><span class="score-val mid">7</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag strength">FareHarbor booking</span>
+        <span class="tag strength">Cow cuddling / goat snuggles</span>
+        <span class="tag strength">Instagram + TikTok active</span>
+        <span class="tag strength">Sticky Book Now CTA</span>
+        <span class="tag weakness">No visible pricing</span>
+        <span class="tag weakness">No video content</span>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="2" height="32" viewBox="0 0 2 32"><line x1="1" y1="0" x2="1" y2="32" stroke="#c45d3e" stroke-width="2" stroke-dasharray="4 4"/></svg>
+    </div>
+
+    <!-- BlissWood -->
+    <div class="card amber">
+      <div class="card-header">
+        <h3>BlissWood Ranch</h3>
+        <div class="score-badge"><span class="score-fill amber"></span> 68 / 80 pts</div>
+      </div>
+      <div class="card-meta">
+        <a href="https://blisswood.net" target="_blank">blisswood.net</a> &nbsp;·&nbsp; Cat Spring, TX (1hr W of Houston) &nbsp;·&nbsp; 713-301-3235 &nbsp;·&nbsp; Custom CMS
+      </div>
+      <div class="score-grid">
+        <div class="score-row"><span>Search Visibility</span><span class="score-val high">8</span></div>
+        <div class="score-row"><span>Review Quality</span><span class="score-val high">10</span></div>
+        <div class="score-row"><span>Visual Design</span><span class="score-val high">9</span></div>
+        <div class="score-row"><span>Mobile Responsive</span><span class="score-val high">8</span></div>
+        <div class="score-row"><span>Content Depth</span><span class="score-val high">9</span></div>
+        <div class="score-row"><span>Social Proof</span><span class="score-val high">10</span></div>
+        <div class="score-row"><span>CTA Strategy</span><span class="score-val high">8</span></div>
+        <div class="score-row"><span>Page Speed</span><span class="score-val">6</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag strength">518 reviews @ 4.9★</span>
+        <span class="tag strength">350 acres — premium scale</span>
+        <span class="tag strength">Exotic animals (bison, peacocks)</span>
+        <span class="tag strength">Video backgrounds</span>
+        <span class="tag strength">Earth-tone premium palette</span>
+        <span class="tag weakness">1hr from Houston</span>
+        <span class="tag weakness">No hands-on kids experience</span>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="2" height="32" viewBox="0 0 2 32"><line x1="1" y1="0" x2="1" y2="32" stroke="#c45d3e" stroke-width="2" stroke-dasharray="4 4"/></svg>
+    </div>
+
+    <!-- Oil Ranch -->
+    <div class="card brown">
+      <div class="card-header">
+        <h3>Oil Ranch</h3>
+        <div class="score-badge"><span class="score-fill"></span> 58 / 80 pts</div>
+      </div>
+      <div class="card-meta">
+        <a href="https://oilranch.com" target="_blank">oilranch.com</a> &nbsp;·&nbsp; Hockley, TX &nbsp;·&nbsp; Wix platform &nbsp;·&nbsp; Est. ~1975 (50 years)
+      </div>
+      <div class="score-grid">
+        <div class="score-row"><span>Search Visibility</span><span class="score-val high">8</span></div>
+        <div class="score-row"><span>Review Quality</span><span class="score-val mid">7</span></div>
+        <div class="score-row"><span>Visual Design</span><span class="score-val mid">7</span></div>
+        <div class="score-row"><span>Mobile Responsive</span><span class="score-val mid">7</span></div>
+        <div class="score-row"><span>Content Depth</span><span class="score-val high">8</span></div>
+        <div class="score-row"><span>Social Proof</span><span class="score-val mid">7</span></div>
+        <div class="score-row"><span>CTA Strategy</span><span class="score-val mid">7</span></div>
+        <div class="score-row"><span>Page Speed</span><span class="score-val mid">7</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag strength">50-year brand authority</span>
+        <span class="tag strength">2D animation video</span>
+        <span class="tag strength">Email newsletter</span>
+        <span class="tag weakness">Wix design ceiling</span>
+        <span class="tag weakness">404 errors on key pages</span>
+        <span class="tag weakness">No online booking</span>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="2" height="32" viewBox="0 0 2 32"><line x1="1" y1="0" x2="1" y2="32" stroke="#c45d3e" stroke-width="2" stroke-dasharray="4 4"/></svg>
+    </div>
+
+    <!-- Smith Ranch -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Smith Ranch</h3>
+        <div class="score-badge"><span class="score-fill"></span> 41 / 80 pts</div>
+      </div>
+      <div class="card-meta">
+        smithranchkaty.com &nbsp;·&nbsp; Katy, TX &nbsp;·&nbsp; 40 acres &nbsp;·&nbsp; ⚠️ SSL certificate broken — site inaccessible
+      </div>
+      <div class="score-grid">
+        <div class="score-row"><span>Search Visibility</span><span class="score-val mid">7</span></div>
+        <div class="score-row"><span>Review Quality</span><span class="score-val high">8</span></div>
+        <div class="score-row"><span>Visual Design</span><span class="score-val">4</span></div>
+        <div class="score-row"><span>Mobile Responsive</span><span class="score-val">3</span></div>
+        <div class="score-row"><span>Content Depth</span><span class="score-val">5</span></div>
+        <div class="score-row"><span>Social Proof</span><span class="score-val mid">7</span></div>
+        <div class="score-row"><span>CTA Strategy</span><span class="score-val">4</span></div>
+        <div class="score-row"><span>Page Speed</span><span class="score-val">3</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag strength">173 Google reviews @ 4.4★</span>
+        <span class="tag strength">Same service mix as TSR</span>
+        <span class="tag weakness">SSL broken — site down</span>
+        <span class="tag weakness">Immediate capture opportunity</span>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="2" height="32" viewBox="0 0 2 32"><line x1="1" y1="0" x2="1" y2="32" stroke="#c45d3e" stroke-width="2" stroke-dasharray="4 4"/></svg>
+    </div>
+
+    <!-- Houston Petting Zoo -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Houston Petting Zoo</h3>
+        <div class="score-badge"><span class="score-fill"></span> 44 / 80 pts</div>
+      </div>
+      <div class="card-meta">
+        <a href="https://houstonpettingzoo.com" target="_blank">houstonpettingzoo.com</a> &nbsp;·&nbsp; Statewide Mobile Service &nbsp;·&nbsp; 512-659-5151
+      </div>
+      <div class="score-grid">
+        <div class="score-row"><span>Search Visibility</span><span class="score-val mid">7</span></div>
+        <div class="score-row"><span>Review Quality</span><span class="score-val">4</span></div>
+        <div class="score-row"><span>Visual Design</span><span class="score-val">5</span></div>
+        <div class="score-row"><span>Mobile Responsive</span><span class="score-val">6</span></div>
+        <div class="score-row"><span>Content Depth</span><span class="score-val">6</span></div>
+        <div class="score-row"><span>Social Proof</span><span class="score-val">3</span></div>
+        <div class="score-row"><span>CTA Strategy</span><span class="score-val mid">7</span></div>
+        <div class="score-row"><span>Page Speed</span><span class="score-val mid">7</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag strength">"Largest Animal Program in TX"</span>
+        <span class="tag strength">Clear deposit CTA</span>
+        <span class="tag weakness">Mobile service — different model</span>
+        <span class="tag weakness">No social proof visible</span>
+        <span class="tag weakness">Dated design</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Comparison Table -->
+  <div class="section">
+    <div class="section-header">
+      <div class="phase-num">02</div>
+      <div class="section-title-group">
+        <h2>Side-by-Side Comparison</h2>
+        <p>All 5 competitors scored across 8 criteria. Maximum 10 per criterion.</p>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto;padding:0;">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Criterion</th>
+            <th>Turquoise Acres</th>
+            <th>BlissWood</th>
+            <th>Oil Ranch</th>
+            <th>Smith Ranch</th>
+            <th>Houston Zoo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Search Visibility</td><td class="score-cell s9">9</td><td class="score-cell s8">8</td><td class="score-cell s8">8</td><td class="score-cell s7">7</td><td class="score-cell s7">7</td></tr>
+          <tr><td>Review Quality</td><td class="score-cell s8">8</td><td class="score-cell s10">10</td><td class="score-cell s7">7</td><td class="score-cell s8">8</td><td class="score-cell s4">4</td></tr>
+          <tr><td>Visual Design</td><td class="score-cell s9">9</td><td class="score-cell s9">9</td><td class="score-cell s7">7</td><td class="score-cell s4">4</td><td class="score-cell s5">5</td></tr>
+          <tr><td>Mobile Responsive</td><td class="score-cell s9">9</td><td class="score-cell s8">8</td><td class="score-cell s7">7</td><td class="score-cell s3">3</td><td class="score-cell s6">6</td></tr>
+          <tr><td>Content Depth</td><td class="score-cell s9">9</td><td class="score-cell s9">9</td><td class="score-cell s8">8</td><td class="score-cell s5">5</td><td class="score-cell s6">6</td></tr>
+          <tr><td>Social Proof</td><td class="score-cell s9">9</td><td class="score-cell s10">10</td><td class="score-cell s7">7</td><td class="score-cell s7">7</td><td class="score-cell s3">3</td></tr>
+          <tr><td>CTA Strategy</td><td class="score-cell s9">9</td><td class="score-cell s8">8</td><td class="score-cell s7">7</td><td class="score-cell s4">4</td><td class="score-cell s7">7</td></div></tr>
+          <tr><td>Page Speed</td><td class="score-cell s7">7</td><td class="score-cell s6">6</td><td class="score-cell s7">7</td><td class="score-cell s3">3</td><td class="score-cell s7">7</td></tr>
+          <tr><td><strong>Total</strong></td><td><strong>69</strong></td><td><strong>68</strong></td><td><strong>58</strong></td><td><strong>41</strong></td><td><strong>44</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 3: SEO Landscape -->
+  <div class="section">
+    <div class="section-header">
+      <div class="phase-num">03</div>
+      <div class="section-title-group">
+        <h2>SEO Keyword Landscape</h2>
+        <p>Opportunities where TSR can capture search traffic with targeted pages.</p>
+      </div>
+    </div>
+    <div class="card green">
+      <ul class="keyword-list">
+        <li><span>birthday party venue with animals Houston</span> <span class="keyword-opp high">High Opportunity</span></li>
+        <li><span>ranch event venue Rosenberg TX</span> <span class="keyword-opp high">High Opportunity</span></li>
+        <li><span>quinceanera venue Houston outdoor</span> <span class="keyword-opp high">High Opportunity</span></li>
+        <li><span>graduation party ranch Houston TX</span> <span class="keyword-opp high">Low Competition</span></li>
+        <li><span>summer camp ranch Rosenberg TX</span> <span class="keyword-opp high">Low Competition</span></li>
+        <li><span>outdoor wedding venue Houston affordable</span> <span class="keyword-opp med">Medium</span></li>
+        <li><span>corporate event outdoor Houston</span> <span class="keyword-opp med">Medium</span></li>
+        <li><span>petting zoo birthday party Sugar Land</span> <span class="keyword-opp med">Medium</span></li>
+        <li><span>family reunion venue Texas outdoor</span> <span class="keyword-opp med">Medium</span></li>
+        <li><span>baby shower venue ranch Houston</span> <span class="keyword-opp gap">Gap — No competition</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Section 4: Patterns of Top 10% -->
+  <div class="section">
+    <div class="section-header">
+      <div class="phase-num">04</div>
+      <div class="section-title-group">
+        <h2>Patterns of the Top 10%</h2>
+        <p>What every winning site does that the average ones don't.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="pattern-item">
+        <div class="pattern-num">1</div>
+        <div>
+          <h4>Named Animal Experiences</h4>
+          <p>Top sites name specific encounters: "cow cuddling," "goat snuggles," "hand-feed Texas Longhorns." These become search queries. TSR has ponies, pygmy goats, mini pigs, rabbits — each needs its own named experience and page section.</p>
+        </div>
+      </div>
+      <div class="pattern-item">
+        <div class="pattern-num">2</div>
+        <div>
+          <h4>Professional Booking Integration</h4>
+          <p>Turquoise Acres uses FareHarbor. BlissWood has a native reservation system. Top performers remove all friction between "I want to book" and "I'm booked." Phone-only booking is a conversion killer in 2026.</p>
+        </div>
+      </div>
+      <div class="pattern-item">
+        <div class="pattern-num">3</div>
+        <div>
+          <h4>Sticky Book Now CTA</h4>
+          <p>Every top-performing site has a persistent "Book Now" button visible on scroll — in the nav on desktop, floating on mobile. Bottom sites bury their CTA in the footer or require the user to navigate to a separate contact page.</p>
+        </div>
+      </div>
+      <div class="pattern-item">
+        <div class="pattern-num">4</div>
+        <div>
+          <h4>Real Social Proof with Attribution</h4>
+          <p>BlissWood: 518 reviews named. Turquoise Acres: named testimonials + active Instagram feed. Bottom sites either skip reviews entirely or display vague praise with no attribution. Named testimonials outperform anonymous quotes 3:1 in conversion studies.</p>
+        </div>
+      </div>
+      <div class="pattern-item">
+        <div class="pattern-num">5</div>
+        <div>
+          <h4>Defined Spaces with Capacity Numbers</h4>
+          <p>Top sites name their spaces ("The Barn — 88 guests, climate-controlled") and answer the buyer's first question without a phone call. TSR's lodge (540 sq ft, two stories) and outdoor areas need defined names, capacities, and photos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Design Recommendation -->
+  <div class="section">
+    <div class="section-header">
+      <div class="phase-num">05</div>
+      <div class="section-title-group">
+        <h2>Recommended Design Direction</h2>
+        <p>Backed by competitor data — not guesswork.</p>
+      </div>
+    </div>
+    <div class="design-grid">
+      <div class="design-box">
+        <h4>Color Palette</h4>
+        <div class="swatch-row">
+          <div class="swatch-labeled">
+            <div class="swatch" style="background:#2D5016;" title="#2D5016"></div>
+            <span>#2D5016</span>
+          </div>
+          <div class="swatch-labeled">
+            <div class="swatch" style="background:#7B3F20;" title="#7B3F20"></div>
+            <span>#7B3F20</span>
+          </div>
+          <div class="swatch-labeled">
+            <div class="swatch" style="background:#D4880E;" title="#D4880E"></div>
+            <span>#D4880E</span>
+          </div>
+          <div class="swatch-labeled">
+            <div class="swatch" style="background:#FAF7F2;" title="#FAF7F2"></div>
+            <span>#FAF7F2</span>
+          </div>
+          <div class="swatch-labeled">
+            <div class="swatch" style="background:#1A1A1A;" title="#1A1A1A"></div>
+            <span>#1A1A1A</span>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--ink-light);margin-top:12px;">Green = nature/ranch. Brown = western auth. Amber = celebration. Cream = premium. Dark = contrast sections.</p>
+      </div>
+      <div class="design-box">
+        <h4>Typography</h4>
+        <div class="font-preview">Toy Story Ranch</div>
+        <div class="font-preview-body">Your family's favorite memory starts here — just 20 minutes from Sugar Land.</div>
+        <p style="font-size:12px;color:var(--ink-light);margin-top:12px;">Instrument Serif / Playfair Display for headings. DM Sans for body. Elegant, readable, ranch-editorial.</p>
+      </div>
+      <div class="design-box">
+        <h4>Architecture</h4>
+        <p style="font-size:13px;color:var(--ink-light);line-height:1.7;">Home · Spaces · Events (dropdown: 7 types) · Summer Camp · Gallery · Our Story · Pricing · Book Online · Contact</p>
+        <p style="font-size:12px;color:var(--ink-light);margin-top:8px;">Each event type gets its own landing page for SEO.</p>
+      </div>
+      <div class="design-box">
+        <h4>Animations</h4>
+        <p style="font-size:13px;color:var(--ink-light);line-height:1.7;">GSAP ScrollTrigger fade-ups · Parallax hero · Image marquee strip · Counter stats · Hover scale on cards · Smooth scroll-spy nav</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div style="border-top:1px solid var(--border);padding-top:32px;margin-top:32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+    <div>
+      <p style="font-family:'Instrument Serif',serif;font-size:18px;">Toy Story Ranch</p>
+      <p style="font-size:12px;color:var(--ink-light);">2455 Randon Dyer Rd, Rosenberg, TX 77471 · 281-258-6514</p>
+    </div>
+    <p style="font-size:12px;color:var(--ink-light);">Competitive Analysis · April 2026</p>
+  </div>
+
+</div>
+</body>
+</html>

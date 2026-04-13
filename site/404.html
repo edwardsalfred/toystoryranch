@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found | Toy Story Ranch</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤠</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600;1,700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .error-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; background: var(--cream); }
+    .error-number { font-family: var(--font-heading); font-size: clamp(80px, 20vw, 160px); font-weight: 900; color: var(--green); line-height: 1; margin-bottom: 8px; }
+    .error-page h1 { font-size: clamp(24px, 4vw, 36px); margin-bottom: 16px; }
+    .error-page p { color: var(--text-muted); max-width: 400px; margin: 0 auto 32px; }
+    .error-links { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">Toy Story <span>Ranch</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="spaces.html">Spaces</a></li>
+        <li><a href="summer-camp.html">Summer Camp</a></li>
+      </ul>
+      <a href="contact.html" class="btn btn-primary btn-sm nav-cta">Book Now</a>
+      <button class="nav-hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mobile-nav"><button class="mobile-nav-close">✕</button>
+    <a href="index.html">Home</a><a href="events.html">Events</a>
+    <a href="spaces.html">Spaces</a><a href="summer-camp.html">Summer Camp</a>
+    <a href="contact.html" style="color:var(--amber);font-weight:700;">Book Now →</a>
+  </div>
+
+  <div class="error-page">
+    <div class="error-number">404</div>
+    <h1>Looks Like You Wandered Off the Ranch</h1>
+    <p>The page you're looking for doesn't exist or may have moved. Let's get you back on the trail.</p>
+    <div class="error-links">
+      <a href="index.html" class="btn btn-primary btn-lg">Go Home</a>
+      <a href="contact.html" class="btn btn-outline btn-lg">Book an Event</a>
+    </div>
+    <a href="tel:+12812586514" style="display:block;margin-top:32px;font-weight:600;color:var(--green);">📞 281-258-6514</a>
+  </div>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
